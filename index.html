@@ -1,0 +1,2185 @@
+<!DOCTYPE html>  <html lang="id">  
+<head>   
+<meta name="description" content="Explorer - Streaming video dan musik dengan Watchlist, Riwayat, Continue Watching, dan Login Google.">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.json">
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#FFD700">
+
+<meta charset="UTF-8">      
+<meta name="viewport" content="width=device-width, initial-scale=1.0">      
+<title>Movie Explorer</title> <style>    .footer-links a{  
+color: gold;  
+text-decoration: none;  
+font-size: 12px;  
+}  .footer-links a:hover{
+color: #ffdf70;
+text-decoration: underline;
+}
+
+.logo-left span{
+    color:gold;
+    font-size:20px;
+    font-weight:bold;
+}
+
+
+.search-icon:active{
+    transform:scale(0.95);
+}
+
+#frame{
+width:100%;
+max-width:480px;
+height:240px;
+border:none;
+border-radius:12px;
+}
+
+.btn{
+    padding:6px 10px;
+    border:1px solid #444;
+    border-radius:10px;
+    background:#000;
+    color:#fff;
+    font-size:12px;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+.grid{
+  padding-top:0;
+}
+
+body{
+background:#000;
+color:#fff;
+margin:0;
+padding:0;
+padding-bottom:130px;
+}
+
+/* SEARCH */
+.search{
+padding:10px;
+}
+
+.search input{
+width:100%;
+height:45px;
+background:#1a1a1a;
+border:1px solid #333;
+border-radius:25px;
+padding:0 15px;
+color:#fff;
+font-size:10px;
+outline:none;
+}
+
+/* SLIDER */
+.slider{
+    width:100%;
+    aspect-ratio:16/9;
+    margin:10px auto;
+    position:relative;
+    overflow:hidden;
+    border-radius:12px;
+}
+
+.slide{
+    position:absolute;
+    width:100%;
+    height:100%;
+    opacity:0;
+    transition:.7s;
+}
+
+.slide.active{
+    opacity:1;
+}
+
+.slide img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    border-radius:12px;
+}
+
+
+/* MENU */
+.menu-box{
+display:flex;
+gap:10px;
+padding:10px;
+}
+
+
+
+
+}
+
+.box-item{
+scroll-snap-align:start;
+}
+
+.box-item img{
+width:100%;
+height:100%;
+object-fit:cover;
+transition:0.2s;
+}
+
+.box-item:active img{
+transform:scale(1.08);
+}
+
+/* CATEGORY FIX FINAL (STICKY BENAR) */
+
+.categories{
+  position:sticky;
+  top:0;
+  z-index:99999;
+  background:#000;
+
+  display:flex;
+  gap:8px;
+
+  overflow-x:auto;
+  overflow-y:hidden;
+
+  padding:8px 15px;
+
+  border-bottom:1px solid rgba(255,215,0,.3);
+
+  justify-content:center;
+
+  -webkit-overflow-scrolling:touch;
+}
+
+.categories::-webkit-scrollbar{
+  display:none;
+}
+
+/* CATEGORY BUTTON */
+.categories button{
+padding:4px 10px;
+height:32px;
+font-size:11px;
+border-radius:16px;
+border:1px solid gold;
+background:#111;
+color:#fff;
+white-space:nowrap;
+background:gold;
+color:#000;
+}
+
+.card{
+background:#111;
+border-radius:12px;
+position:relative;
+cursor:pointer;
+width:100%;
+}
+
+
+
+.card h3{
+padding:10px 12px 6px;
+font-size:15px;
+font-weight:600;
+line-height:1.4;
+}
+
+
+
+/* PLAYER */
+.player{
+position:fixed;
+inset:0;
+background:#000;
+display:none;
+z-index:9999;
+
+flex-direction:column;
+justify-content:center;
+align-items:center;
+}
+
+.player iframe{
+position:relative;
+width:100%;
+max-width:480px;
+height:240px;
+border:none;
+border-radius:12px;
+}
+
+.close-player{
+position:absolute;
+top:10px;
+right:10px;
+width:40px;
+height:40px;
+border-radius:50%;
+background:red;
+color:#fff;
+border:none;
+}
+
+.bottom{
+position:fixed;
+bottom:0;
+left:0;
+right:0;
+height:70px;
+background:#111;
+border-top:1px solid #222;
+z-index:999999;
+margin-top:2px;
+padding-top:5px;
+
+}
+
+
+.bottom::-webkit-scrollbar{
+display:none;
+}
+
+.bottom button{
+padding:7px 12px;
+border-radius:10px;
+border:1px solid gold;
+background:#111;
+color:#fff;
+white-space:nowrap;
+font-size:11px;
+}
+
+#historyList{
+padding-bottom:50px;
+}
+
+#historyList input{
+accent-color:gold;
+}
+
+.categories button{
+height:28px;
+}
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,sans-serif;
+}
+
+html{
+font-size:16px;
+-webkit-text-size-adjust:100%;
+}
+
+body{
+width:100%;
+max-width:480px;
+margin:auto;
+background:#000;
+}
+
+img{
+max-width:100%;
+height:auto;
+display:block;
+}
+
+
+/* BACKDROP BLUR */
+#shareOverlay{
+position:fixed;
+inset:0;
+background:rgba(0,0,0,0.4);
+backdrop-filter:blur(6px);
+opacity:0;
+visibility:hidden;
+transition:0.3s;
+z-index:99998;
+}
+
+#shareOverlay.active{
+opacity:1;
+visibility:visible;
+}
+
+/* BOTTOM SHEET */
+.share-sheet{
+position:fixed;
+left:0;
+bottom:-100%;
+width:100%;
+background:#121212;
+border-top-left-radius:18px;
+border-top-right-radius:18px;
+padding:16px;
+z-index:99999;
+transition:0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+box-shadow:0 -10px 30px rgba(0,0,0,0.6);
+}
+
+.share-sheet.active{
+bottom:0;
+}
+
+/* HANDLE BAR */
+.share-handle{
+width:50px;
+height:5px;
+background:#444;
+border-radius:10px;
+margin:0 auto 12px;
+}
+
+/* TITLE */
+.share-title{
+font-size:14px;
+color:gold;
+font-weight:bold;
+margin-bottom:8px;
+text-align:center;
+}
+
+/* PREVIEW */
+.share-preview{
+font-size:12px;
+color:#aaa;
+margin-bottom:12px;
+word-break:break-all;
+text-align:center;
+}
+
+/* BUTTON ROW */
+.share-row{
+display:flex;
+gap:10px;
+}
+
+.share-btn{
+flex:1;
+padding:12px;
+border-radius:12px;
+border:1px solid rgba(255,215,0,0.6);
+background:#000;
+color:#fff;
+font-size:12px;
+cursor:pointer;
+transition:0.2s;
+}
+
+.share-btn:active{
+transform:scale(0.96);
+}
+
+/* ICON STYLE (optional emoji spacing fix) */
+.share-btn{
+display:flex;
+align-items:center;
+justify-content:center;
+gap:6px;
+}
+
+.share-overlay{
+position:fixed;
+inset:0;
+background:rgba(0,0,0,0.5);
+opacity:0;
+visibility:hidden;
+transition:0.3s;
+z-index:99998;
+}
+
+
+
+.thumb-small{
+  width:120px;
+  height:70px;
+  object-fit:cover;
+  border-radius:10px;
+  cursor:pointer;
+}
+
+.close-player{
+z-index:100000;
+}
+
+.player button{
+z-index:100000;
+}
+
+.video-nav{
+display:flex;
+justify-content:center;
+gap:15px;
+margin-top:15px;
+}
+
+.video-nav button{
+padding:10px 20px;
+border:none;
+border-radius:10px;
+background:gold;
+color:#000;
+font-weight:bold;
+}
+
+#topBtn{
+  position:fixed !important;
+  right:5px !important;
+  bottom:70px !important;
+  width:35px;
+  height:35px;
+  border:none;
+  border-radius:40px;
+  background:gold;
+  color:#000;
+  font-size:15px;
+  font-weight:bold;
+  z-index:999999;
+}
+
+.card{
+  transition:all .2s ease;
+}
+
+.logo-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:20px 15px 10px;
+    background:#000;
+}
+
+.search-icon{
+    width:38px;
+    height:38px;
+    border:none;
+    border-radius:0%;
+    background:#111;
+    color:#fff;
+    border:1px solid gold;
+    font-size:18px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}
+
+.popular-tags{
+    display:flex;
+    flex-wrap:wrap;
+    gap:12px;
+    margin-top:20px;
+}
+
+.popular-tags button{
+    background:#111;
+    color:#fff;
+    border:0px solid gold;
+    border-radius:0px;
+    padding:14px 24px;
+    font-size:18px;
+    font-weight:bold;
+}
+
+
+
+.card{
+  position:relative;
+  overflow:hidden;
+}
+
+.card img{
+  width:100%;
+  display:block;
+}
+
+.fav-btn{
+  border:none;
+  background:none;
+  font-size:22px;
+  cursor:pointer;
+  margin:0;
+  padding:0;
+}
+
+.bottom button{
+  font-size:10.5px;
+  white-space:nowrap;
+}
+
+
+.film-playlist{
+  display:flex;
+  gap:12px;
+  overflow-x:auto;
+  padding:10px;
+  scroll-snap-type:x mandatory;
+}
+
+.film-banner{
+  width:110px;
+  aspect-ratio:10 / 13;
+  flex:0 0 auto;
+  scroll-snap-align:center;
+  border-radius:14px;
+  overflow:hidden;
+  border:1px solid rgba(255,255,255,0.12);
+  cursor:pointer;
+}
+
+.section-title{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+
+/* BADGE PREMIUM */
+.bola-badge{
+  display:flex;
+  align-items:center;
+  gap:6px;
+
+  font-size:15px;
+  font-weight:700;
+  color:#ffd700;
+
+  padding:4px 10px;
+  border-radius:9px;
+
+  background:linear-gradient(145deg, rgba(255,215,0,0.12), rgba(255,215,0,0.03));
+  border:1px solid rgba(255,215,0,0.35);
+
+  box-shadow:
+    0 0 10px rgba(255,215,0,0.15),
+    inset 0 0 10px rgba(255,215,0,0.05);
+
+  cursor:pointer;
+  position:relative;
+
+  transition:0.25s;
+  animation:floatBadge 3s ease-in-out infinite;
+}
+
+.bola-badge:hover{
+  transform:scale(1.05);
+  box-shadow:
+    0 0 15px rgba(255,215,0,0.35),
+    inset 0 0 12px rgba(255,215,0,0.1);
+}
+
+/* DOT LIVE */
+.dot{
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  background:#00ff88;
+  box-shadow:0 0 8px #00ff88;
+  animation:pulse 1.5s infinite;
+}
+
+
+#pageTitle{
+  background:#000;
+  padding:8px 10px;
+  margin:0;
+}
+
+#musicCategories{
+  display:none;
+  gap:8px;
+  padding:0 10px;
+  overflow-x:auto;
+  white-space:nowrap;
+
+  position:sticky;
+  top:49px;
+
+  z-index:1; /* lebih rendah */
+
+  background:#000;
+  position:sticky;
+top:49px;
+z-index:9998;
+  
+}
+
+
+
+
+
+/* ANIMASI PULSE */
+@keyframes pulse{
+  0%{transform:scale(1); opacity:1;}
+  50%{transform:scale(1.6); opacity:0.6;}
+  100%{transform:scale(1); opacity:1;}
+}
+
+/* FLOATING PREMIUM EFFECT */
+@keyframes floatBadge{
+  0%{transform:translateY(0px);}
+  50%{transform:translateY(-2px);}
+  100%{transform:translateY(0px);}
+}
+
+
+.title-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:10px 12px 0;
+}
+
+
+/* =========================
+   SPLASH SCREEN
+========================= */
+
+#splash{
+  position:fixed;
+  inset:0;
+  background:linear-gradient(135deg,#ffd400,#ffb300);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  z-index:999999999;
+  flex-direction:column;
+}
+
+.splash-text{
+  font-size:44px;
+  font-weight:bold;
+  color:#111;
+  text-shadow:3px 3px 0 #000;
+  letter-spacing:3px;
+  border-right:3px solid #000;
+  white-space:nowrap;
+  overflow:hidden;
+  width:0;
+  animation:typing 2s steps(8) forwards, blink .7s infinite;
+}
+
+/* typing */
+@keyframes typing{
+  from{width:0}
+  to{width:9ch}
+}
+
+/* cursor */
+@keyframes blink{
+  50%{border-color:transparent}
+}
+
+/* fade out */
+.splash-hide{
+  animation:fadeOut 1s forwards;
+}
+
+@keyframes fadeOut{
+  to{
+    opacity:0;
+    visibility:hidden;
+  }
+}
+
+
+#app{
+  min-height:100vh;
+  transition:filter .3s, opacity .3s;
+}
+
+#loginScreen{
+  position:fixed;
+  inset:0;
+  z-index:999999999;
+  display:none;
+  pointer-events:auto;
+}
+
+.locked #app{
+  filter: blur(15px);
+  opacity: 0.35;
+  pointer-events: none;
+  user-select: none;
+}
+
+</style>  
+</head>
+
+<body>
+  <div id="loginScreen"></div>
+  
+  
+<div id="app">
+  
+  <!-- SPLASH SCREEN -->
+<div id="splash">
+  <div class="splash-text">Explorer</div>
+</div>
+  <div id="searchPage" style="
+display:none;
+position:fixed;
+inset:0;
+background:#000;
+z-index:999999;
+padding:20px;
+">
+
+<div style="
+display:flex;
+align-items:center;
+gap:10px;
+">
+
+<button onclick="closeSearch()" style="
+background:none;
+border:none;
+color:white;
+font-size:30px;
+">
+←
+</button>
+
+<input
+id="search"
+placeholder="Cari film atau musik..."
+oninput="showSuggestion()"
+>
+
+</div>
+
+<div id="suggestions" style="
+background:#111;
+border-radius:10px;
+margin-top:8px;
+overflow:hidden;
+"></div>
+
+
+<h2 style="margin-top:30px;color:white;">
+Pencarian Populer
+</h2>
+
+<div class="popular-tags">
+
+<button onclick="
+setTitleToFilm();
+loadVideos('trending');
+document.getElementById('musicCategories').style.display='none';
+">
+Home
+</button>
+
+<button onclick="loadVideos('horor');closeSearch()">Horor</button>
+
+<button onclick="loadVideos('misteri');closeSearch()">Misteri</button>
+
+<button onclick="loadVideos('survival');closeSearch()">Survival</button>
+
+<button onclick="loadVideos('action');closeSearch()">Action</button>
+
+<button onclick="loadVideos('romance');closeSearch()">Romance</button>
+
+<button onclick="openPage('boxoffice');closeSearch()">Box Office</button>
+
+<button onclick="openPage('anime');closeSearch()">Anime</button>
+
+<button onclick="openPage('drama');closeSearch()">Drama</button>
+
+</div>
+
+</div>
+
+<div class="logo-top">
+
+    <div class="logo-left">
+        <span>Explorer</span>
+    </div>
+
+    <button class="search-icon" onclick="openSearch()">
+        🔍
+    </button>
+    
+</div>  
+
+
+<div style="display:flex;align-items:center;padding:10px;gap:10px;">
+
+<img
+id="userPhoto"
+style="
+width:40px;
+height:40px;
+border-radius:50%;
+border:2px solid gold;
+">
+
+<div id="userName">
+Belum Login
+</div>
+
+<button
+id="loginBtn"
+class="btn"
+onclick="loginGoogle()">
+Login Google
+</button>
+
+<button
+id="logoutBtn"
+class="btn"
+onclick="logoutGoogle()"
+style="display:none">
+Logout
+</button>
+
+</div>
+
+<div class="slider" id="slider"></div> 
+
+<div class="title-row">
+
+  <div class="section-title">
+    🎬 Film Baru
+  </div>
+
+  <div style="display:flex;gap:8px;align-items:center">
+
+    <span class="bola-badge"
+    onclick="
+    setTitleToBola();
+    loadVideos('bola');
+    scrollToCategory();
+    ">
+      <span class="dot"></span>
+      ⚽ Bola
+    </span>
+
+    <span class="bola-badge"
+    onclick="
+    setTitleToMusic();
+    loadVideos('music');
+    scrollToCategory();
+    ">
+      <span class="dot"></span>
+      🎵 Music Hits
+    </span>
+
+  </div>
+
+</div>
+
+<!-- PLAYLIST 9:16 -->
+<div class="film-playlist" id="filmPlaylist"></div>
+
+<div class="menu-box">      
+<a class="box-item" onclick="openPage('boxoffice')"><img src="https://i.imgur.com/8CXUzgY.png"></a>      
+<a class="box-item" onclick="openPage('anime')"><img src="https://i.imgur.com/4vYPGDq.png"></a>      
+<a class="box-item" onclick="openPage('drama')"><img src="https://i.imgur.com/4qhBTjk.png"></a>      
+</div>  <div class="categories">      
+<button class="active" onclick="setCategory(this,'trending')">Trending</button>
+
+
+<button onclick="setCategory(this,'horor')">Horor</button>      
+<button onclick="setCategory(this,'misteri')">Misteri</button>      
+<button onclick="setCategory(this,'survival')">Survival</button>      
+<button onclick="setCategory(this,'action')">Action</button>      
+<button onclick="setCategory(this,'romance')">Romance</button>      
+</div>  
+
+<div id="pageTitle" class="section-title"></div>
+
+<div id="musicCategories">
+
+<button onclick="loadMusic('karaoke')">🎤 Music Karaoke</button>
+<button onclick="loadMusic('pop')">🎧 Pop</button>
+<button onclick="loadMusic('remix')">🎶 Remix</button>
+<button onclick="loadMusic('rock')">🎸 Rock</button>
+<button onclick="loadMusic('hitsindo')">🎵 Hits Indonesia</button>
+
+</div>
+
+<div class="grid" id="grid"></div>
+
+<div class="player" id="player">
+
+<div id="detailPage"
+style="
+display:none;
+position:fixed;
+inset:0;
+background:#000;
+z-index:9999;
+">
+</div>
+
+<button class="close-player" onclick="closePlayer()">
+✕
+</button>
+
+<iframe
+id="frame"
+allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
+allowfullscreen>
+</iframe>
+
+<div class="video-nav">
+
+<button onclick="prevVideo()">
+⏮ Prev
+</button>
+
+<button onclick="nextVideo()">
+Next ⏭
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+<div class="bottom">
+
+<button onclick="showContinueWatching()">Lanjut</button>
+<button onclick="
+loadVideos('trending');
+window.scrollTo({
+top:350,
+behavior:'smooth'
+});
+">Home</button>
+<button onclick="openSearch()">Search</button>
+<button onclick="showHistory()">Riwayat</button>
+<button onclick="showStats()">Statistik</button>
+
+<button id="topBtn"
+onclick="window.scrollTo({top:0,behavior:'smooth'})">
+⬆
+</button>
+
+<button onclick="showFavorite()">Watchlist</button>
+</div>
+
+<script>
+
+
+
+
+
+function setTitleToMusic(){
+
+  document.getElementById("pageTitle").innerHTML =
+  "🎵 Music Hits";
+
+  const music = document.getElementById("musicCategories");
+  music.style.display = "flex";
+
+  music.style.marginTop = "-10px"; // ubah ini
+}
+
+
+function setTitleToBola(){
+
+  document.getElementById("pageTitle").innerHTML =
+  "⚽ Bola Terbaru";
+
+  document.getElementById("musicCategories").style.display =
+  "none";
+
+}
+
+function setTitleToFilm(){
+
+  document.getElementById("pageTitle").innerHTML =
+  "🎬 Alur Film";
+
+  document.getElementById("musicCategories").style.display =
+  "none";
+}
+
+function showStats(){
+
+document.getElementById("musicCategories").style.display = "none";
+const watched = watchHistory.length;
+const favorite = fav.length;
+const lanjut = continueWatching.length;
+
+grid.innerHTML = `
+<div style="padding:15px">
+
+<h2 style="color:gold;margin-bottom:15px">
+📊 Statistik Saya
+</h2>
+
+<div class="card" style="padding:15px;margin-bottom:10px">
+<h3>🎬 Video Ditonton</h3>
+<p>${watched}</p>
+</div>
+
+<div class="card" style="padding:15px;margin-bottom:10px">
+<h3>Watchlist</h3>
+<p>${favorite}</p>
+</div>
+
+<div class="card" style="padding:15px">
+<h3>▶ Lanjut Ditonton</h3>
+<p>${lanjut}</p>
+</div>
+
+</div>
+`;
+
+window.scrollTo({
+  top: 350,
+  behavior: "smooth"
+});
+
+}
+
+function scrollToCategory(){
+
+  const title = document.getElementById("pageTitle");
+
+  const y =
+    title.getBoundingClientRect().top +
+    window.pageYOffset -
+    20; // jarak dari menu kategori
+
+  window.scrollTo({
+    top:y,
+    behavior:"smooth"
+  });
+
+}
+
+function getThumb(v){
+  const id = v?.snippet?.resourceId?.videoId;
+
+  return (
+    v?.snippet?.thumbnails?.maxres?.url ||
+    v?.snippet?.thumbnails?.high?.url ||
+    v?.snippet?.thumbnails?.medium?.url ||
+    v?.snippet?.thumbnails?.default?.url ||
+    (id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : "https://via.placeholder.com/480x360?text=No+Image")
+  );
+}
+
+history.replaceState({home:true}, "", location.href);
+
+let currentIndex = 0;
+
+function nextVideo(){
+  if(!videos.length) return;
+
+  currentIndex++;
+  if(currentIndex >= videos.length){
+    currentIndex = 0;
+  }
+
+  play(videos[currentIndex].snippet.resourceId.videoId);
+}
+
+function prevVideo(){
+  if(!videos.length) return;
+
+  currentIndex--;
+  if(currentIndex < 0){
+    currentIndex = videos.length - 1;
+  }
+
+  play(videos[currentIndex].snippet.resourceId.videoId);
+}
+  
+function toggleLike(id){  
+  if(likes.includes(id)){  
+    likes = likes.filter(x => x !== id);  
+  } else {  
+    likes.unshift(id);  
+  }  
+  
+  localStorage.setItem("likes", JSON.stringify(likes));  
+  render();  
+}  
+  
+const playlists={  
+trending:"PLHQjHG8R8MaKpNkpPTaV6aOyh3EkrMHar",
+horor:"PLHQjHG8R8MaINue4EmZBDji5lk5hJlK5F",  
+misteri:"PLHQjHG8R8MaIy2czc1ZJO9uiO5HS4b4mZ",  
+survival:"PLHQjHG8R8MaJ6GsdmqLyWlu5bVgUuNkIX",  
+action:"PLHQjHG8R8MaKVRL6sovyyJhGH8evdYye4",  
+romance:"PLHQjHG8R8MaKfxBD1Qe57HJ7BvQHw8Fvd",  
+boxoffice:"PLHQjHG8R8MaKzgSRsVIyqVRRZUwXbn4nu",
+anime:"PLHQjHG8R8MaKaA33hmhZo8BNHfeuJnvz4",  
+drama:"PLHQjHG8R8MaLJGI6fgGBkVz9t5BmubXBr",  
+bola:"PLHQjHG8R8MaI2hZX6T6kbgZE2bUEggY0t",
+
+music:"PLN3VzlkmGyH4",
+
+
+  karaoke:"PLCKKRsrramNw",
+  pop:"PLVgL63dvi0YI",
+  remix:"PLEUEk_JOMttI",
+  rock:"PLfprCnczQSiA",
+  hitsindo:"PLUmN0t5Rqu3Y"
+};
+  
+ 
+let slider=document.getElementById("slider");  
+  
+let videos=[];  
+let allCache=[];  
+let fav=JSON.parse(localStorage.getItem("fav"))||[];  
+let watchHistory = JSON.parse(localStorage.getItem("watchHistory")) || [];
+let continueWatching=JSON.parse(localStorage.getItem("continue"))||[]; 
+
+
+const customPlaylistId = "PLHQjHG8R8MaIhDCFmh8b_kALjEqc0PW44";
+let filmPlaylistVideos = [];
+  
+let isPlayerOpen=false;  
+  
+/* SAFE CLEAR INTERVAL */  
+function stopSlider(){  
+if(window.sI){  
+clearInterval(window.sI);  
+window.sI=null;  
+}  
+}  
+  
+/* LOAD */  
+async function loadVideos(cat){
+
+  stopSlider();
+
+  try {
+
+    const url = `https://old-snow-bb27.lukmanirwan925.workers.dev/?playlist=${playlists[cat]}`;
+    const res = await fetch(url);
+
+    if (!res.ok) {
+      throw new Error("API gagal");
+    }
+
+    const data = await res.json();
+
+    if (!data || !data.items || data.items.length === 0) {
+      grid.innerHTML = "Tidak ada video / API kosong";
+      return;
+    }
+
+videos = data.items;
+videos.reverse();
+if(cat === "bola"){
+  document.querySelectorAll(".categories button")
+    .forEach(btn => btn.classList.remove("active"));
+}
+
+allCache = [...videos];
+console.log("Jumlah video:", allCache.length);
+
+render();
+createSlider();
+
+  } catch (e) {
+    console.log(e);
+    grid.innerHTML = "<p style='color:gold'>Gagal load API</p>";
+    stopSlider();
+  }
+}
+
+/* SLIDER */  
+function createSlider(){  
+  
+if(!videos.length) return;  
+  
+slider.innerHTML="";  
+  
+videos.slice(0,5).forEach((v,i)=>{  
+slider.innerHTML+=`  
+<div class="slide ${i===0?'active':''}">  
+<img src="${getThumb(v)}">  
+</div>`;  
+});  
+  
+let i=0;  
+stopSlider();  
+  
+window.sI=setInterval(()=>{  
+  
+let s=document.querySelectorAll(".slide");  
+if(!s.length) return;  
+  
+s[i].classList.remove("active");  
+i=(i+1)%s.length;  
+s[i].classList.add("active");  
+  
+},3000);  
+  
+}  
+  
+/* RENDER */  
+
+function render(){
+
+  if(!videos || !videos.length) return;
+
+  grid.innerHTML = "";
+
+  videos.forEach(v => {
+
+    const id = v?.snippet?.resourceId?.videoId;
+    if (!id) return;
+
+    const isFav = fav.includes(id);
+
+    const thumb = getThumb(v);
+
+    const title = v?.snippet?.title || "No Title";
+
+    const desc = (v?.snippet?.description || "")
+      .substring(0, 120);
+
+    grid.innerHTML += `
+<div class="card" onclick="play('${id}')">
+
+  <img src="${thumb}">
+
+  <p style="padding:0 10px 10px;font-size:12px;color:#aaa">
+    ${desc}
+  </p>
+  
+  <div style="
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:10px;
+">
+
+<h3 style="margin:0;padding:0;">
+${title}
+</h3>
+
+<button
+class="fav-btn"
+onclick="event.stopPropagation();toggleFav('${id}')">
+${isFav ? '❤️' : '🤍'}
+</button>
+
+</div>
+</div>
+`;
+  });
+}
+  
+function play(id){
+
+  currentIndex = videos.findIndex(
+    v => v?.snippet?.resourceId?.videoId === id
+  );
+
+  if(currentIndex < 0) currentIndex = 0;
+
+  // HISTORY (PAKAI ARRAY SENDIRI)
+  if(!watchHistory.includes(id)){
+    watchHistory.unshift(id);
+    localStorage.setItem("watchHistory", JSON.stringify(watchHistory));
+  }
+
+  // CONTINUE WATCHING
+  let exist = continueWatching.find(x => x.id === id);
+
+  if(!exist){
+    continueWatching.unshift({id:id});
+  } else {
+    continueWatching = continueWatching.filter(x => x.id !== id);
+    continueWatching.unshift({id:id});
+  }
+
+  localStorage.setItem("continue", JSON.stringify(continueWatching));
+
+  document.getElementById("player").style.display="flex";
+document.querySelector(".categories").style.display="none";
+
+document.querySelector(".bottom").style.display = "none";
+document.getElementById("topBtn").style.display = "none";
+
+  document.getElementById("frame").src =
+    "https://www.youtube.com/embed/" + id + "?autoplay=1&rel=0";
+
+  isPlayerOpen = true;
+
+  history.pushState({player:true}, "", "#watch");
+}
+  
+/* CLOSE */  
+function closePlayer(){
+  document.getElementById("player").style.display="none";
+document.querySelector(".categories").style.display="flex";
+
+document.querySelector(".bottom").style.display = "block";
+document.getElementById("topBtn").style.display = "block";
+  document.getElementById("frame").src="";
+  isPlayerOpen=false;
+
+  history.replaceState({home:true}, "", location.href);
+}
+  
+/* FAVORITE */  
+function toggleFav(id){  
+  
+if(fav.includes(id)){  
+fav=fav.filter(x=>x!==id);  
+}else{  
+fav.unshift(id);  
+}  
+  
+
+localStorage.setItem("fav", JSON.stringify(fav));
+
+if (typeof saveCloud === "function") {
+    saveCloud();
+}
+
+render();
+  
+}  
+
+function showSuggestion(){
+
+let q = document.getElementById("search")
+.value.toLowerCase().trim();
+
+let box = document.getElementById("suggestions");
+
+if(q===""){
+  box.innerHTML="";
+  return;
+}
+
+let hasil = allCache.filter(v=>{
+
+  let title = (v.snippet.title || "")
+  .toLowerCase();
+
+  return title.includes(q) ||
+title.replace("zombie","zombi").includes(q) ||
+title.replace("zombi","zombie").includes(q);
+
+}).slice(0,8);
+
+if(hasil.length===0){
+
+  box.innerHTML=`
+  <div style="
+  padding:12px;
+  color:#aaa;
+  ">
+  Tidak ada rekomendasi
+  </div>
+  `;
+
+  return;
+}
+
+box.innerHTML="";
+
+hasil.forEach(v=>{
+
+  let title = v.snippet.title;
+
+  box.innerHTML += `
+  <div
+  onclick="
+  document.getElementById('search').value='${title.replace(/'/g,"")}'
+  ;searchVideo();
+  closeSearch();
+  "
+  style="
+  padding:12px;
+  border-bottom:1px solid #222;
+  cursor:pointer;
+  ">
+  🔍 ${title}
+  </div>
+  `;
+});
+
+}
+
+  
+/* CATEGORY */  
+function setCategory(btn,cat){
+
+  document.getElementById("musicCategories").style.display = "none";
+
+  document.querySelectorAll(".categories button")
+  .forEach(b=>b.classList.remove("active"));
+
+  btn.classList.add("active");
+
+  setTitleToFilm();
+
+  loadVideos(cat);
+
+  setTimeout(() => {
+    document.getElementById("pageTitle")
+      .scrollIntoView({behavior:"smooth"});
+  },300);
+
+}
+  
+/* SEARCH */  
+function searchVideo(){
+
+let q = document.getElementById("search")
+.value.toLowerCase().trim();
+
+if(q===""){
+  render();
+  return;
+}
+
+let hasil = allCache.filter(v => {
+
+  let title = (v.snippet.title || "")
+  .toLowerCase();
+
+  return title.includes(q);
+
+});
+
+grid.innerHTML="";
+
+if(hasil.length===0){
+
+grid.innerHTML=`
+<div style="padding:20px;text-align:center;color:#aaa">
+Tidak ditemukan video
+</div>
+`;
+
+return;
+}
+
+hasil.forEach(v=>{
+
+let id=v.snippet.resourceId.videoId;
+
+grid.innerHTML+=`
+<div class="card show-continue" onclick="play('${v.snippet.resourceId.videoId}')">
+
+<img
+src="${getThumb(v)}"
+loading="lazy"
+>
+
+<h3>${v.snippet.title}</h3>
+
+</div>
+`;
+
+});
+
+}
+
+async function loadFilmPlaylist(){
+
+  try{
+
+    const url =
+    `https://old-snow-bb27.lukmanirwan925.workers.dev/?playlist=${customPlaylistId}`;
+
+    const res = await fetch(url);
+    const data = await res.json();
+
+    if(data.items){
+      filmPlaylistVideos = data.items.reverse();
+      renderFilmPlaylist();
+    }
+
+  }catch(e){
+    console.log(e);
+  }
+
+}
+
+
+
+loadVideos("trending");
+loadFilmPlaylist();
+  
+/* =========================  
+   EXTRA FUNCTIONS FIX  
+   (TIDAK MERUBAH KODE ASLI)  
+========================= */  
+  function openPage(cat){
+
+  if(playlists[cat]){
+
+    loadVideos(cat);
+
+    setTimeout(() => {
+      document.getElementById("grid")
+      .scrollIntoView({
+        behavior:"smooth"
+      });
+    },300);
+
+  }else{
+
+  }
+
+}
+
+  
+function focusSearch(){  
+  document.getElementById("search").focus();  
+}  
+  
+/* FAVORITE PAGE */  
+  
+  
+let selectedHistory=[];  
+  
+function showHistory(){  
+  
+grid.innerHTML=`  
+  
+  <div style="
+display:flex;
+align-items:center;
+gap:10px;
+width:100%;
+">
+  
+  
+<button class="btn" onclick="deleteSelectedHistory()">  
+🗑 Hapus  
+</button>  
+  
+</div>  
+  
+<div id="historyList"></div>  
+  
+`;  
+  
+renderHistoryList();  
+  
+}  
+
+function renderHistoryList(){
+  let list=document.getElementById("historyList");
+  list.innerHTML="";
+
+  watchHistory.forEach((id,i)=>{
+
+    list.innerHTML+=`
+    <div style="
+      display:flex;
+      align-items:center;
+      gap:10px;
+      padding:8px;
+      border-bottom:1px solid #222;
+    ">
+
+      <input type="checkbox"
+        onchange="toggleHistory(${i},this)"
+        style="width:22px;height:22px">
+
+      <img src="https://img.youtube.com/vi/${id}/hqdefault.jpg"
+        onclick="play('${id}')"
+        class="thumb-small">
+
+      <div style="flex:1;font-size:12px;color:#fff">
+        Riwayat Video
+      </div>
+
+    </div>`;
+    
+    window.scrollTo({
+  top: 350,
+  behavior: "smooth"
+});
+    
+  });
+}
+  
+function toggleHistory(i, el){
+  if(el.checked){
+    selectedHistory.push(i);
+  } else {
+    selectedHistory = selectedHistory.filter(x => x !== i);
+  }
+}
+  
+function selectAllHistory(){  
+  
+selectedHistory=watchHistory.map((x,i)=>i);  
+  
+document  
+.querySelectorAll("#historyList input")  
+.forEach(c=>c.checked=true);  
+  
+}  
+  
+function deleteSelectedHistory(){
+
+  if(selectedHistory.length===0){
+    alert("Pilih riwayat yang akan dihapus");
+    return;
+  }
+
+  watchHistory = watchHistory.filter((x,i)=>!selectedHistory.includes(i));
+
+  localStorage.setItem("watchHistory",JSON.stringify(watchHistory));
+
+  if(typeof saveCloud==="function"){
+    saveCloud();
+  }
+
+  selectedHistory=[];
+
+  renderHistoryList();
+}
+  
+/* CONTINUE WATCHING */  
+function removeContinue(i){  
+  
+continueWatching.splice(i,1);  
+  
+localStorage.setItem(  
+"continue",  
+JSON.stringify(continueWatching)  
+);  
+  
+showContinueWatching();  
+
+  
+}  
+  
+function showContinueWatching(){
+
+document.getElementById("musicCategories").style.display = "none";
+
+grid.innerHTML="";
+  
+if(continueWatching.length===0){  
+  
+grid.innerHTML=`  
+<p style="padding:15px;text-align:center">  
+Belum ada tontonan lanjutan  
+</p>`;  
+  
+return;  
+}  
+  
+continueWatching.forEach((v,i)=>{  
+  
+grid.innerHTML+=`  
+  
+<div class="card" onclick="play('${v.id}')">  
+  
+<img src="https://img.youtube.com/vi/${v.id}/hqdefault.jpg">  
+  
+<h3>Lanjutkan Menonton</h3>  
+  
+<div style="  
+display:flex;  
+gap:8px;  
+padding:0 10px 10px;  
+">  
+  
+<button class="btn"  
+style="flex:1"  
+onclick="event.stopPropagation();play('${v.id}')">  
+▶ Lanjut  
+</button>  
+  
+<button class="btn"  
+style="flex:1"  
+onclick="event.stopPropagation();removeContinue(${i})">  
+🗑 Hapus  
+</button>  
+  
+</div>  
+  
+</div>  
+  
+`;  
+  
+});  
+
+window.scrollTo({
+  top: 350,
+  behavior: "smooth"
+});
+  
+}  
+  
+let selectedFav = [];  
+  function toggleFavSelect(i, el){
+
+  if(el.checked){
+    selectedFav.push(i);
+  }else{
+    selectedFav = selectedFav.filter(x => x !== i);
+  }
+
+}
+  
+function renderFavList(){
+  let list = document.getElementById("favList");
+  list.innerHTML = "";
+
+  fav.forEach((id,i)=>{
+
+    list.innerHTML += `
+    <div style="
+      display:flex;
+      align-items:center;
+      gap:10px;
+      padding:10px;
+      border-bottom:1px solid #222;
+    ">
+
+      <input type="checkbox"
+        onchange="toggleFavSelect(${i},this)"
+        style="width:22px;height:22px">
+
+      <img
+        src="https://img.youtube.com/vi/${id}/hqdefault.jpg"
+        class="thumb-small"
+      >
+
+      <div style="flex:1;color:#fff;font-size:12px">
+        Watchlist Video
+      </div>
+    </div>
+    `;
+  });
+}
+ 
+ function renderFilmPlaylist(){
+
+  let box = document.getElementById("filmPlaylist");
+  if(!box) return;
+
+  box.innerHTML = "";
+
+  filmPlaylistVideos.forEach(v=>{
+
+    let id = v?.snippet?.resourceId?.videoId;
+    if(!id) return;
+
+    let thumb =
+      v?.snippet?.thumbnails?.high?.url ||
+      `https://img.youtube.com/vi/${id}/hqdefault.jpg`;
+
+    box.innerHTML += `
+      <div class="film-banner" onclick="play('${id}')">
+        <img src="${thumb}" style="width:100%;height:100%;object-fit:cover;">
+      </div>
+    `;
+  });
+
+}
+ 
+
+  
+  
+function selectAllFav(){  
+  selectedFav = fav.map((x,i)=>i);  
+  
+  document.querySelectorAll("#favList input")  
+  .forEach(c=>c.checked=true);  
+}  
+  
+function deleteSelectedFav(){
+
+  if(selectedFav.length===0){
+    alert("Pilih Watchlist yang akan dihapus");
+    return;
+  }
+
+  fav = fav.filter((x,i)=>!selectedFav.includes(i));
+
+  localStorage.setItem("fav",JSON.stringify(fav));
+
+  if(typeof saveCloud==="function"){
+    saveCloud();
+  }
+
+  selectedFav=[];
+
+  renderFavList();
+}
+
+  
+function showFavorite(){
+
+document.getElementById("musicCategories").style.display = "none";
+
+grid.innerHTML = `
+  
+<div style="  
+display:flex;  
+justify-content:space-between;  
+padding:10px;  
+">  
+  
+<button class="btn" onclick="deleteSelectedFav()">  
+🗑 Hapus  
+</button>  
+  
+</div>  
+  
+<div id="favList"></div>  
+  
+`;  
+  
+renderFavList();  
+
+window.scrollTo({
+  top: 350,
+  behavior: "smooth"
+});
+}  
+
+
+  
+  const player = document.getElementById("player");
+  
+  let startY = 0;
+
+player.addEventListener("touchstart",e=>{
+  startY = e.touches[0].clientY;
+});
+
+player.addEventListener("touchend",e=>{
+
+  let endY = e.changedTouches[0].clientY;
+  let diff = startY - endY;
+
+  if(diff > 80){
+    nextVideo();
+  }
+
+  if(diff < -80){
+    prevVideo();
+  }
+
+});
+
+window.addEventListener("popstate", function () {
+  if (isPlayerOpen) {
+    closePlayer();
+    history.replaceState({home:true}, "", location.href);
+  }
+});
+
+
+function openSearch(){
+    document.getElementById("searchPage").style.display = "block";
+}
+
+function closeSearch(){
+    document.getElementById("searchPage").style.display = "none";
+}
+
+window.onerror = function () {
+  console.log("Error dicegah");
+  return true;
+};
+
+function loadMusic(cat){
+
+  loadVideos(cat);
+
+  setTimeout(()=>{
+
+    const firstVideo =
+      document.getElementById("grid");
+
+    window.scrollTo({
+      top:firstVideo.offsetTop - 40,
+      behavior:"smooth"
+    });
+
+  },500);
+
+}
+
+
+
+// SPLASH CONTROL
+window.addEventListener("load", () => {
+  setTimeout(() => {
+    const splash = document.getElementById("splash");
+
+    splash.classList.add("splash-hide");
+
+    setTimeout(() => {
+      splash.style.display = "none";
+    }, 1000);
+
+  }, 2500); // durasi tampil splash
+});
+
+
+
+
+</script>  
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import {
+  getAuth,
+  GoogleAuthProvider,
+  signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult,
+  signOut,
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+
+import {
+  getFirestore,
+  doc,
+  getDoc,
+  setDoc
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyD04GQ9Ov3Z0yhWzT79GP6NSP2wwNuwHcI",
+  authDomain: "movie-explorer-8b928.firebaseapp.com",
+  projectId: "movie-explorer-8b928",
+  storageBucket: "movie-explorer-8b928.firebasestorage.app",
+  messagingSenderId: "810809710430",
+  appId: "1:810809710430:web:ea71991f391fa04c14e1cf"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const auth = getAuth(app);
+const provider = new GoogleAuthProvider();
+
+  getRedirectResult(auth)
+  
+  .then((result) => {
+    if (result?.user) {
+      alert("Login berhasil");
+    }
+  })
+  .catch((error) => {
+  alert(error.code + "\n" + error.message);
+  console.log(error);
+});
+
+/* =========================
+   UI LOCK SYSTEM
+========================= */
+function lockApp(){
+  document.body.classList.add("locked");
+  document.getElementById("loginScreen").style.display = "block";
+}
+
+function unlockApp(){
+  document.body.classList.remove("locked");
+  document.getElementById("loginScreen").style.display = "none";
+}
+
+/* =========================
+   LOGIN UI (SINGLE VERSION)
+========================= */
+function renderLoginUI(){
+  document.getElementById("loginScreen").innerHTML = `
+    <div style="
+      position:fixed;
+      inset:0;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      background:rgba(0,0,0,.6);
+      backdrop-filter:blur(8px);
+      z-index:999999999;
+    ">
+      <div style="
+        width:90%;
+        max-width:340px;
+        background:#111;
+        border:1px solid gold;
+        border-radius:18px;
+        padding:25px;
+        text-align:center;
+      ">
+        <h1 style="color:gold;">Explorer</h1>
+        <p style="color:#ccc;">Silakan login dengan Google</p>
+
+        <button onclick="loginGoogle()" style="
+          width:100%;
+          height:48px;
+          border:none;
+          border-radius:12px;
+          background:gold;
+          color:#000;
+          font-weight:bold;
+          cursor:pointer;
+        ">
+          Login Google
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+/* =========================
+   GOOGLE AUTH
+========================= */
+window.loginGoogle = () => {
+  signInWithRedirect(auth, provider);
+};
+
+window.logoutGoogle = async () => {
+  await signOut(auth);
+
+  localStorage.removeItem("fav");
+  localStorage.removeItem("watchHistory");
+  localStorage.removeItem("continue");
+};
+
+/* =========================
+   AUTH STATE (FIXED CLEAN)
+========================= */
+onAuthStateChanged(auth, async (user) => {
+
+  if (user) {
+
+    unlockApp();
+    try {
+  const snap = await getDoc(doc(db, "users", user.uid));
+
+  if (snap.exists()) {
+    const data = snap.data();
+
+    fav = data.fav || [];
+    watchHistory = data.watchHistory || [];
+    continueWatching = data.continueWatching || [];
+
+    localStorage.setItem("fav", JSON.stringify(fav));
+    localStorage.setItem("watchHistory", JSON.stringify(watchHistory));
+    localStorage.setItem("continue", JSON.stringify(continueWatching));
+
+    render();
+  }
+} catch (e) {
+  console.log(e);
+}
+
+    document.getElementById("userName").innerText =
+      "👤 " + user.displayName;
+
+    document.getElementById("userPhoto").src =
+      user.photoURL;
+
+    document.getElementById("loginBtn").style.display = "none";
+    document.getElementById("logoutBtn").style.display = "inline-block";
+
+    // tampilkan UI utama
+    document.querySelector(".bottom").style.display = "block";
+    document.querySelector(".categories").style.display = "flex";
+    document.querySelector(".slider").style.display = "block";
+    document.getElementById("filmPlaylist").style.display = "flex";
+    document.querySelector(".title-row").style.display = "flex";
+
+  } else {
+
+    lockApp();
+    renderLoginUI();
+
+    document.getElementById("userName").innerText = "Belum Login";
+    document.getElementById("userPhoto").src = "";
+
+    document.getElementById("loginBtn").style.display = "inline-block";
+    document.getElementById("logoutBtn").style.display = "none";
+  }
+
+});
+
+window.saveCloud = async function(){
+
+  const user = auth.currentUser;
+
+  if(!user) return;
+
+  try{
+
+    await setDoc(
+      doc(db,"users",user.uid),
+      {
+        fav:fav,
+        watchHistory:watchHistory,
+        continueWatching:continueWatching
+      },
+      {
+        merge:true
+      }
+    );
+
+    console.log("Cloud berhasil disimpan");
+
+  }catch(e){
+
+    console.log(e);
+
+  }
+
+}
+
+</script>
+
+<footer style="  
+padding:30px 10px 25px;  
+text-align:center;  
+font-size:12px;  
+color:#aaa;  
+border-top:10px solid #222;  
+margin-top:10px;  
+">  <div class="footer-links">
+  <a href="privacy.html">Privacy Policy</a> |
+  <a href="terms.html">Terms</a> |
+  <a href="disclaimer.html">Disclaimer</a> |
+  <a href="about.html">About</a>
+  <a href="privacy.html">Privacy Policy</a> |
+<a href="terms.html">Terms</a> |
+<a href="disclaimer.html">Disclaimer</a> |
+<a href="about.html">About</a> |
+<a href="contact.html">Contact</a>
+</div>
+
+</div>  <div>  
+© 2026 Explorer. All Rights Reserved.  
+</div>
+
+</footer>  
+
+</div>
+
+<script>
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("service-worker.js")
+    .then(() => console.log("Service Worker berhasil didaftarkan"))
+    .catch(err => console.log(err));
+}
+</script>
+
+</body>  
+</html> 
+
